@@ -1,5 +1,5 @@
-// Transforme la réponse GraphQL en listes à afficher et en événements à notifier.
-// Aucun accès réseau ici.
+// Turns the GraphQL response into lists to display and events to notify.
+// No network access here.
 
 const base = (pr) => ({
   titre: pr.title, url: pr.url, ref: `${pr.repository.name}#${pr.number}`, brouillon: Boolean(pr.isDraft),
@@ -11,7 +11,7 @@ const extrait = (t) => {
 };
 const ETAT = { APPROVED: "approuve", CHANGES_REQUESTED: "changements", COMMENTED: "commentaire" };
 
-/** Reviews et commentaires d'une PR, du plus ancien au plus récent, sans les bots. */
+/** Reviews and comments on a PR, oldest first, without bots. */
 function activite(pr) {
   const reviews = pr.reviews.nodes.filter((r) => ETAT[r.state]).map((r) => ({
     id: r.id, type: ETAT[r.state], date: r.submittedAt, url: r.url, auteur: r.author,
@@ -25,7 +25,7 @@ function activite(pr) {
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
-/** Un état par collègue. Le dernier avis tranché l'emporte sur un simple commentaire. */
+/** One state per colleague. The latest approval or change request wins over a plain comment. */
 function avisDesCollegues(pr, recus, moi) {
   const avis = new Map();
   for (const e of recus) avis.set(e.auteur.login, { ...personne(e.auteur), etat: "commentaire" });
@@ -35,7 +35,7 @@ function avisDesCollegues(pr, recus, moi) {
       avis.set(r.author.login, { ...personne(r.author), etat: ETAT[r.state] });
     }
   }
-  // Review (re)demandée : c'est de nouveau au collègue de jouer.
+  // Review (re)requested: the ball is back in the colleague's court.
   for (const { requestedReviewer: q } of pr.reviewRequests.nodes) {
     if (!q || q.__typename === "Bot" || q.login === moi || !(q.login ?? q.name)) continue;
     avis.set(q.login ?? q.name, { ...personne(q), etat: "attente" });
@@ -43,16 +43,16 @@ function avisDesCollegues(pr, recus, moi) {
   return [...avis.values()];
 }
 
-/** Date depuis laquelle une review est attendue. `concerne` choisit les demandes à compter. */
+/** Date since which a review has been awaited. `concerne` picks the requests that count. */
 function attenteDepuis(pr, concerne) {
   const evts = pr.timelineItems.nodes.filter(Boolean);
   const demandes = evts.filter((e) => e.requestedReviewer && concerne(e.requestedReviewer));
-  // Une PR en brouillon n'attend personne : on part au plus tôt de son passage en « prête ».
+  // A draft PR waits for nobody: start no earlier than when it became ready for review.
   const pretes = evts.filter((e) => e.__typename === "ReadyForReviewEvent");
   return [pr.createdAt, ...demandes.map((e) => e.createdAt), ...pretes.map((e) => e.createdAt)].sort().at(-1);
 }
 
-/** Jours travaillés écoulés, en fraction de jour. `jours` : 0 = dimanche ... 6 = samedi. */
+/** Working days elapsed, as a fraction. `jours`: 0 = Sunday ... 6 = Saturday. */
 export function joursTravailles(debut, fin, jours) {
   let t = new Date(debut);
   const f = new Date(fin);
@@ -66,7 +66,7 @@ export function joursTravailles(debut, fin, jours) {
   return ms / 86400000;
 }
 
-/** En retard, puis les autres, puis les vues ; la plus récente en premier dans chaque groupe. */
+/** Overdue, then the others, then the seen ones; most recent first in each group. */
 export function trierRelire(prs, r, maintenant, vues) {
   return prs
     .map((pr) => ({
@@ -77,7 +77,7 @@ export function trierRelire(prs, r, maintenant, vues) {
     .sort((a, b) => Number(a.vue) - Number(b.vue) || Number(b.retard) - Number(a.retard) || Date.parse(b.depuis) - Date.parse(a.depuis));
 }
 
-/** PR à relancer maintenant : une fois par jour travaillé, dans la plage horaire. `faites` : clé -> jour. */
+/** PRs to remind about now: once per working day, within the set hours. `faites`: key -> day. */
 export function relancesDues(prs, faites, r, maintenant) {
   const h = maintenant.getHours();
   if (!r.jours.includes(maintenant.getDay()) || h < r.heureDebut || h >= r.heureFin) return [];
@@ -98,7 +98,7 @@ export function analyser(data, reglages) {
     const directe = pourMoi(pr);
     const equipes = new Set(pr.reviewRequests.nodes.map((n) => n.requestedReviewer?.name).filter(Boolean));
     const depuis = attenteDepuis(pr, (q) => (directe ? q.login === moi : equipes.has(q.name)));
-    // La clé change si la review est redemandée : le délai repart alors de zéro.
+    // The key changes if the review is re-requested, which restarts the delay.
     const cle = `${pr.id}:${depuis}`;
     evenements.push({ id: `demande:${pr.id}`, type: "demande", qui: auteur.nom, ref: b.ref, titre: b.titre, url: b.url, texte: "", cle });
     return { ...b, cle, auteur, depuis, directe, ajouts: pr.additions, retraits: pr.deletions };
@@ -112,7 +112,7 @@ export function analyser(data, reglages) {
       evenements.push({ id: e.id, type: e.type, date: e.date, qui: e.auteur.login, ref: b.ref, titre: b.titre, url: e.url, texte: e.texte });
     }
     const avis = avisDesCollegues(pr, recus, moi);
-    // Un commit ou une réponse de ma part solde les commentaires précédents.
+    // A commit or a reply from me settles the earlier comments.
     const maDerniere = [pr.commits.nodes[0]?.commit.committedDate ?? "",
       tout.findLast((e) => e.auteur.login === moi)?.date ?? ""].sort().at(-1);
     const nonLus = recus.filter((e) => e.type === "commentaire" && e.date > maDerniere);
@@ -135,12 +135,12 @@ export function analyser(data, reglages) {
 
   return {
     v: 4, aRelire, miennes, evenements,
-    // Le badge compte ce qui attend une action de ma part, hors merge.
+    // The badge counts what needs action from me, merging aside.
     nbRetours: miennes.filter((p) => p.statut === "corriger" || p.statut === "repondre").length,
   };
 }
 
-/** Événements jamais vus. `vus` est null au tout premier passage : on ne notifie alors rien. */
+/** Events never seen before. `vus` is null on the very first run: nothing is notified then. */
 export function nouveautes(evenements, vus, debut) {
   if (!vus) return [];
   const connus = new Set(vus);

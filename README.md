@@ -1,18 +1,30 @@
-# Mes reviews GitHub
+# PR Review Reminder
 
-Extension Chrome qui affiche les reviews à faire et les retours reçus sur tes PR, avec un compteur, des notifications et des relances.
+**Never miss a GitHub review again.** A Chrome extension that shows the reviews you owe, the feedback you got on your own PRs, and reminds you when something has been waiting too long.
 
-![Aperçu](docs/apercu.png)
+![The extension's two tabs: "To review" and "My PRs"](docs/preview.png)
 
-*(données fictives)*
+*Sample data.*
 
-## Installer
+## Features
 
-Il faut :
+- 🔴 **Counter** on the icon: reviews to do, plus your PRs with feedback to address
+- 🔔 **Notifications** for review requests, comments, approvals and requested changes
+- ⏰ **Reminders** on working days for overdue reviews, which also move to the top of the list with a ⚠
+- 👀 **Mark as seen** to drop a PR from the counter and reminders, without telling GitHub
+- 👥 **Who said what** on each of your PRs, with the number of unresolved threads
+- ⚙️ **Settings** for reminder delay, working days and hours, ignored repositories and more
+- 🌍 **English by default, French if you prefer**, with light and dark themes
 
-- Linux avec Chrome, Chromium, Brave ou Edge (pas en version Snap ou Flatpak)
+## Install
+
+You need:
+
+- Linux with Chrome, Chromium, Brave or Edge (not the Snap or Flatpak version)
 - `python3`
-- [`gh`](https://cli.github.com) 2.97.0 ou plus récent, connecté avec `gh auth login`
+- [`gh`](https://cli.github.com) 2.97.0 or later, signed in with `gh auth login`
+
+**1. Run the installer**
 
 ```bash
 git clone git@github.com:Lucas-Malatchoumy/github-reviews-extension.git
@@ -20,59 +32,57 @@ cd github-reviews-extension
 bash install.sh
 ```
 
-`install.sh` doit afficher ton pseudo et ton nombre de PR. Ensuite, dans `chrome://extensions` :
+It should print your GitHub username and how many PRs it found.
 
-1. Active le **mode développeur**.
-2. Clique sur **Charger l'extension non empaquetée** et choisis `~/.local/share/mes-reviews/extension` (dossier caché : Ctrl+H).
-3. Épingle l'extension avec l'icône puzzle.
+**2. Load the extension** in `chrome://extensions`
 
-## Mettre à jour
+1. Turn on **Developer mode**.
+2. Click **Load unpacked** and pick `~/.local/share/mes-reviews/extension`. The folder is hidden: press Ctrl+H to see it.
+3. Pin the extension from the puzzle icon.
+
+## Update
 
 ```bash
 git pull && bash install.sh
 ```
 
-Puis clique sur ↻ dans `chrome://extensions`. Tes réglages sont conservés.
+Then click ↻ in `chrome://extensions`. Your settings are kept.
 
-## Utiliser
+## Privacy and security
 
-- **À relire** : les reviews en retard en premier, avec ⚠, puis les plus récentes. L'œil marque une PR comme vue : plus de compteur ni de relance pour elle. Rien n'est envoyé à GitHub.
-- **Mes PR** : ce que tes collègues ont approuvé, commenté ou demandé de corriger.
-- **Réglages** : notifications, délai avant retard, jours et horaires, dépôts à ignorer.
+- **No access to websites**, so none to your GitHub session either.
+- **Your token stays in `gh`.** A small local script runs a single, fixed, read-only query.
+- **Your settings stay on your computer.**
+- Avatars are loaded from `avatars.githubusercontent.com`.
 
-## Sécurité
+## Troubleshooting
 
-- L'extension n'a accès à aucun site, ni à ta session GitHub.
-- Un script local lance une seule requête `gh`, fixe et en lecture seule. Ton token reste dans `gh`.
-- Les réglages restent sur ton PC.
-- Les avatars sont chargés depuis `avatars.githubusercontent.com`.
-
-## En cas de problème
-
-| Problème | Solution |
+| Problem | Fix |
 |---|---|
-| Le compteur affiche `!` | Ouvre l'extension : le message d'erreur est en haut. Souvent, `gh auth login` suffit. |
-| « native messaging host not found » | Relance `bash install.sh`, puis ↻. |
-| Il manque les PR d'une organisation | Autorise `gh` pour cette organisation (SSO) : `gh auth refresh`. |
-| Aucune notification | Réglages → **Tester**, et vérifie le mode « Ne pas déranger ». |
+| The counter shows `!` | Open the extension: the error is at the top. `gh auth login` is often enough. |
+| "native messaging host not found" | Run `bash install.sh` again, then click ↻. |
+| PRs from an organization are missing | Authorize `gh` for that organization (SSO) with `gh auth refresh`. |
+| No notifications | Go to **Settings → Test**, and check that "Do Not Disturb" is off. |
 
-## Désinstaller
+## Uninstall
 
-`bash install.sh --uninstall`, puis supprime l'extension dans `chrome://extensions`.
+Run `bash install.sh --uninstall`, then remove the extension in `chrome://extensions`.
 
-## Contribuer
+## Contributing
 
-L'extension n'a ni build ni dépendance. Node 22 ne sert qu'aux contrôles :
+There is no build step and no runtime dependency. Node 22 is only used for the checks:
 
 ```bash
 npm install
-npm run check   # lint, types et tests
+npm run check   # lint, types and tests
 ```
 
-Ouvre une PR vers `main`, fusionnée en **squash**. Son titre suit les [Conventional Commits](https://www.conventionalcommits.org/fr), car il alimente le changelog et le numéro de version :
+Everything is in English: branches, commits, PRs, comments and docs. Open a PR to `main`; it gets **squash merged**, so its title must follow [Conventional Commits](https://www.conventionalcommits.org) with a scope, such as `feat(popup): add a search field`. Commits use the same format.
 
-- `feat: ...` ajoute une fonctionnalité (1.6.0 → 1.7.0)
-- `fix: ...` corrige un bug (1.6.0 → 1.6.1)
-- `docs:`, `test:`, `chore:`, `ci:` ne publient rien
+| Title | Effect |
+|---|---|
+| `feat(scope): ...` | New feature, minor version (1.6.0 → 1.7.0) |
+| `fix(scope): ...` | Bug fix, patch version (1.6.0 → 1.6.1) |
+| `docs(scope):`, `test(scope):`, `chore(scope):`, `ci(scope):` | No release |
 
-`release-please` tient à jour une PR de release. La fusionner crée le tag, la release et son zip.
+`release-please` keeps a release PR up to date. Merging it creates the tag, the release and its zip file.

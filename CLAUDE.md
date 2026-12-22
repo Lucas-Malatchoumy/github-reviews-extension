@@ -1,23 +1,26 @@
 # CLAUDE.md
 
-Extension Chrome Manifest V3 en JavaScript, HTML et CSS, sans build ni dépendance d'exécution. Code et interface en français.
+Chrome Manifest V3 extension in plain JavaScript, HTML and CSS, with no build step and no runtime dependency.
 
-## Commandes
+## Commands
 
-- `npm run check` : lint, types (JSDoc vérifié par `tsc`) et tests
-- `bash install.sh`, puis ↻ dans `chrome://extensions` : essayer une modification
+- `npm run check`: lint, types (JSDoc checked by `tsc`) and tests
+- `bash install.sh`, then ↻ in `chrome://extensions`: try a change
 
-## Circulation des données
+## Data flow
 
-`background.js` (alarme) → message natif → `host/gh_reviews_host.py` → `gh api graphql` → `logic.js` → `chrome.storage.local` → `popup.js`
+`background.js` (alarm) → native message → `host/gh_reviews_host.py` → `gh api graphql` → `logic.js` → `chrome.storage.local` → `popup.js`
 
-## Choix à respecter
+## Rules to follow
 
-- **Aucune permission sur les sites.** Les données passent par `gh` : le token n'entre jamais dans l'extension. Un test le vérifie.
-- **Le pont n'exécute qu'une requête fixe.** Il ignore le contenu du message reçu ; ne jamais lui faire exécuter une donnée venue de l'extension.
-- **`logic.js` est pur** : ni `chrome`, ni réseau, ni heure courante lue en interne. C'est là que vont les règles, avec leurs tests.
-- **Pas de `innerHTML`** : titres et commentaires viennent d'autres personnes, tout passe par `textContent`.
-- **`key` dans `manifest.json`** fixe l'identifiant de l'extension, que `install.sh` autorise. Changer l'un impose de changer l'autre.
-- **`cle` d'une review = PR + date de la demande.** Une review redemandée change donc de clé, ce qui annule « vue » et remet le délai à zéro.
-- **`etat.v`** : à augmenter dans `logic.js` et `popup.js` quand la forme des données enregistrées change.
-- **Versions** : gérées par release-please, ne pas les modifier à la main.
+- **English is the standard**: branches, commits, PRs, comments, docs, test names, installer messages and default interface. French is only an interface language users can pick in the settings. Many existing identifiers, file names and storage keys are still in French; storage keys cannot be renamed without migrating users' data.
+- **Commits and PR titles** are `type(scope): description`, always with a scope, e.g. `feat(popup): ...`. PRs are squash merged, so the PR title becomes the commit and feeds the changelog.
+- **No site permissions.** Data goes through `gh`: the token never enters the extension. A test checks this.
+- **The native host only runs one fixed query.** It ignores the content of the message it receives; never make it run anything coming from the extension.
+- **`logic.js` is pure**: no `chrome`, no network, no reading the current time. Rules belong there, with their tests.
+- **No `innerHTML`**: titles and comments come from other people, so everything goes through `textContent`.
+- **Interface texts** all live in `textes.js`, in English and French, with `data-t*` attributes in the HTML. The native host returns error codes, never text to translate.
+- **`key` in `manifest.json`** sets the extension ID, which `install.sh` allows. Changing one means changing the other.
+- **A review's `cle` = PR + request date.** A re-requested review therefore gets a new key, which clears "seen" and restarts the delay.
+- **`etat.v`**: bump it in `logic.js` and `popup.js` when the shape of the stored data changes.
+- **Versions** are managed by release-please; do not edit them by hand.

@@ -1,5 +1,5 @@
-// Reviews que l'utilisateur a choisi de ne pas faire. La clé d'une PR contient la date de la
-// demande : si la review est redemandée, la clé change et la PR redevient « à relire ».
+// Reviews the user chose not to do. A PR's key contains the request date: if the review is
+// re-requested, the key changes and the PR is back in "To review".
 
 /** @returns {Promise<Set<string>>} */
 export const lireVues = async () => new Set(/** @type {any} */ (await chrome.storage.local.get({ vues: [] })).vues);

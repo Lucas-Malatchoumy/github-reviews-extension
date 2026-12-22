@@ -1,4 +1,4 @@
-// Réponses GitHub minimales, avec des noms inventés.
+// Minimal GitHub responses, with made-up names.
 const noeuds = (...nodes) => ({ nodes });
 export const personne = (login, type = "User") => ({ __typename: type, login, avatarUrl: `https://avatars.githubusercontent.com/${login}` });
 export const equipe = (name) => ({ __typename: "Team", name });

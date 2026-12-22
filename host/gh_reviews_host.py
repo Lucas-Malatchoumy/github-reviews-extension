@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Pont entre l'extension « Mes reviews GitHub » et la commande gh.
+"""Native host linking the "PR Review Reminder" extension to the gh command.
 
-Il n'exécute qu'une seule requête, fixe et en lecture seule. Le contenu du message
-envoyé par l'extension est ignoré, et le token reste dans gh.
+It only ever runs one fixed, read-only query. The content of the message sent by
+the extension is ignored, and the token stays in gh.
+Its own errors are codes, translated by the extension (textes.js).
 """
 import json
 import os
@@ -10,7 +11,7 @@ import struct
 import subprocess
 import sys
 
-GH = "@GH@"  # chemin rempli par install.sh
+GH = "@GH@"  # path filled in by install.sh
 
 REQUETE = """
 query {
@@ -55,8 +56,16 @@ fragment Qui on Actor { __typename login avatarUrl(size: 48) }
 """
 
 
+# For --test, run by install.sh. The extension has its own translations.
+ERREURS = {
+    "gh_introuvable": "gh was not found. Run install.sh again.",
+    "delai_depasse": "GitHub is not responding.",
+    "reponse_vide": "gh returned nothing.",
+}
+
+
 def lire_message():
-    """Lit et jette le message de Chrome : 4 octets de taille puis du JSON."""
+    """Reads and discards Chrome's message: 4 bytes of length, then JSON."""
     entete = sys.stdin.buffer.read(4)
     if len(entete) == 4:
         sys.stdin.buffer.read(struct.unpack("=I", entete)[0])
@@ -75,9 +84,9 @@ def interroger():
                            capture_output=True, text=True, timeout=45, env=env,
                            stdin=subprocess.DEVNULL)
     except FileNotFoundError:
-        return {"ok": False, "erreur": "gh est introuvable. Relance install.sh."}
+        return {"ok": False, "erreur": "gh_introuvable"}
     except subprocess.TimeoutExpired:
-        return {"ok": False, "erreur": "GitHub ne répond pas."}
+        return {"ok": False, "erreur": "delai_depasse"}
     try:
         rep = json.loads(p.stdout)
     except ValueError:
@@ -85,22 +94,22 @@ def interroger():
     data = rep.get("data") or {}
     erreurs = "\n".join(dict.fromkeys(e.get("message", "") for e in rep.get("errors") or []))
     if all(data.get(c) for c in ("viewer", "aRelire", "miennes")):
-        # GitHub peut répondre partiellement, par exemple si l'accès SSO manque.
+        # GitHub can answer partially, for example when SSO access is missing.
         return {"ok": True, "data": data,
-                "avertissement": f"Liste peut-être incomplète : {erreurs}" if erreurs else None}
-    return {"ok": False, "erreur": erreurs or p.stderr.strip()[:500] or "gh n'a rien renvoyé."}
+                "avertissement": erreurs or None}
+    return {"ok": False, "erreur": erreurs or p.stderr.strip()[:500] or "reponse_vide"}
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--test"]:
         r = interroger()
         if not r["ok"]:
-            sys.exit("Échec : " + r["erreur"])
+            sys.exit("Failed: " + ERREURS.get(r["erreur"], r["erreur"]))
         d = r["data"]
-        print(f"Connecté : {d['viewer']['login']}. "
-              f"{len(d['aRelire']['nodes'])} PR à relire, {len(d['miennes']['nodes'])} PR à toi.")
+        print(f"Signed in as {d['viewer']['login']}. "
+              f"PRs to review: {len(d['aRelire']['nodes'])}. Your open PRs: {len(d['miennes']['nodes'])}.")
         if r["avertissement"]:
-            print(r["avertissement"])
+            print("The list may be incomplete: " + r["avertissement"])
     else:
         lire_message()
         repondre(interroger())

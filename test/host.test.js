@@ -14,12 +14,12 @@ const manifest = JSON.parse(lire("extension/manifest.json"));
 const dossier = mkdtempSync(join(tmpdir(), "gh-reviews-"));
 after(() => rmSync(dossier, { recursive: true }));
 
-/** Lance le pont comme le fait Chrome, avec un faux gh. */
+/** Runs the native host the way Chrome does, with a fake gh. */
 function interroger(sortie, code = 0) {
   const gh = join(dossier, "gh");
   const hote = join(dossier, "hote.py");
   writeFileSync(join(dossier, "sortie"), sortie);
-  writeFileSync(gh, `#!/bin/sh\ncat "${join(dossier, "sortie")}"\necho "message de gh" >&2\nexit ${code}\n`);
+  writeFileSync(gh, `#!/bin/sh\ncat "${join(dossier, "sortie")}"\necho "message from gh" >&2\nexit ${code}\n`);
   chmodSync(gh, 0o755);
   writeFileSync(hote, source.replace("@GH@", gh));
   const corps = Buffer.from('{"action":"lire"}');
@@ -30,7 +30,7 @@ function interroger(sortie, code = 0) {
   return JSON.parse(stdout.subarray(4).toString());
 }
 
-test("la requête est valide pour l'API GitHub et ne modifie rien", () => {
+test("the query is valid for the GitHub API and changes nothing", () => {
   const sdl = lire("node_modules/@octokit/graphql-schema/schema.graphql");
   const requete = parse(source.match(/REQUETE = """([\s\S]*?)"""/)[1]);
   assert.deepEqual(validate(buildSchema(sdl, { assumeValid: true }), requete), []);
@@ -38,22 +38,22 @@ test("la requête est valide pour l'API GitHub et ne modifie rien", () => {
   assert.deepEqual(operations, ["query"]);
 });
 
-test("réponses complète, partielle et en erreur", () => {
+test("full, partial and failed responses", () => {
   const data = { viewer: { login: "moi" }, aRelire: { nodes: [] }, miennes: { nodes: [] } };
   assert.deepEqual(interroger(JSON.stringify({ data })), { ok: true, data, avertissement: null });
   const partielle = interroger(JSON.stringify({ data, errors: [{ message: "SAML" }] }), 1);
   assert.equal(partielle.ok, true);
   assert.match(partielle.avertissement, /SAML/);
-  assert.deepEqual(interroger("", 4), { ok: false, erreur: "message de gh" });
+  assert.deepEqual(interroger("", 4), { ok: false, erreur: "message from gh" });
 });
 
-test("install.sh autorise bien l'identifiant de cette extension", () => {
+test("install.sh allows this extension's ID", () => {
   const empreinte = createHash("sha256").update(Buffer.from(manifest.key, "base64")).digest("hex").slice(0, 32);
   const id = [...empreinte].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join("");
   assert.match(lire("install.sh"), new RegExp(`^ID="${id}"$`, "m"));
 });
 
-test("l'extension ne demande aucun accès aux sites", () => {
+test("the extension requests no access to websites", () => {
   assert.deepEqual(manifest.permissions, ["alarms", "nativeMessaging", "notifications", "storage"]);
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.content_scripts, undefined);

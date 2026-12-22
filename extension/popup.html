@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="fr">
-<head><meta charset="utf-8"><title>Mes reviews GitHub</title><script src="theme.js"></script><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="popup.css"></head>
+<html lang="en">
+<head><meta charset="utf-8"><title>PR Review Reminder</title><script src="theme.js"></script><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="popup.css"></head>
 <body>
   <header>
-    <div role="tablist" aria-label="Listes de PR">
-      <button role="tab" id="t-relire" aria-controls="contenu" type="button">À relire <span class="nb"></span></button>
-      <button role="tab" id="t-miennes" aria-controls="contenu" type="button">Mes PR <span class="nb"></span></button>
+    <div role="tablist" data-t-label="listes">
+      <button role="tab" id="t-relire" aria-controls="contenu" type="button"><span data-t="aRelire"></span> <span class="nb"></span></button>
+      <button role="tab" id="t-miennes" aria-controls="contenu" type="button"><span data-t="mesPr"></span> <span class="nb"></span></button>
     </div>
-    <button id="theme" class="icone" type="button">
+    <button id="theme" class="icone" type="button" data-t-bulle="theme">
       <svg class="lune" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 0 1 6.2 2.5a6 6 0 1 0 7.3 7.3z"/></svg>
       <svg class="soleil" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6M8 1v1.2M8 13.8V15M1 8h1.2M13.8 8H15M3 3l.9.9M12.1 12.1l.9.9M13 3l-.9.9M3.9 12.1L3 13"/></svg>
     </button>
-    <button id="rafraichir" class="icone" type="button" aria-label="Actualiser" title="Actualiser">
+    <button id="rafraichir" class="icone" type="button" data-t-bulle="actualiser">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 1.8v3h-3"/></svg>
     </button>
   </header>
   <p id="message" role="status" hidden></p>
   <main id="contenu" role="tabpanel" tabindex="-1"></main>
   <footer>
-    <label><input type="checkbox" class="inter" id="notifs" role="switch"> Notifications</label>
-    <button id="reglages" type="button">Réglages</button>
+    <label><input type="checkbox" class="inter" id="notifs" role="switch"> <span data-t="notifications"></span></label>
+    <button id="reglages" type="button" data-t="reglages"></button>
     <span id="maj"></span>
   </footer>
   <script type="module" src="popup.js"></script>
