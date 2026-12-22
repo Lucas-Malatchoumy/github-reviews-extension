@@ -28,5 +28,5 @@ jobs:
           TAG: ${{ steps.release.outputs.tag_name }}
         run: |
           git archive --prefix=github-reviews-extension/ -o "github-reviews-extension-$TAG.zip" HEAD \
-            extension host install.sh README.md
+            extension host install.sh README.md LICENSE
           gh release upload "$TAG" "github-reviews-extension-$TAG.zip"

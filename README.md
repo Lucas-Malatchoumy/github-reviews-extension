@@ -86,3 +86,7 @@ Everything is in English: branches, commits, PRs, comments and docs. Open a PR t
 | `docs(scope):`, `test(scope):`, `chore(scope):`, `ci(scope):` | No release |
 
 `release-please` keeps a release PR up to date. Merging it creates the tag, the release and its zip file.
+
+## License
+
+[MIT](LICENSE)
