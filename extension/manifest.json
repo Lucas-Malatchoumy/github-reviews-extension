@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PR Review Reminder",
   "description": "Reviews to do and feedback on your GitHub PRs, with reminders. Read through your local gh command.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA+wCeCtPyc7coNngxMi8/X8Ce3DZxThNZqXWuGMfXH1nYRgfGKGkDxdZWSPj/P4gZ1dmkH+Isw640LI9yftD2yjRtfNqfgMoNVlImjbQOfGJzrCT9VyB6xbUtv7X5b7oiS36DxXR2T0J1pHUq3g31W6XsXIflQiw33NLMe5h9lDk0qpLBx9m+oB3XbwUjWmqHR90M08A3dNo0c30wvTguEiFM7IMSU6eZLKqnfRh0eADO+RScZF9LONaklIZRm9dSARukpcxRCqxVJ55oRwU1FtW9GiKYluSDjqgHQUuZkIjhLZY5MlPb9EJa/STX1oyMMX1tZ+Py4BVknIRjqsXAnQIDAQAB",
   "permissions": [
     "alarms",
