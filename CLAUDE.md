@@ -21,6 +21,7 @@ Chrome Manifest V3 extension in plain JavaScript, HTML and CSS, with no build st
 - **No `innerHTML`**: titles and comments come from other people, so everything goes through `textContent`.
 - **Interface texts** all live in `textes.js`, in English and French, with `data-t*` attributes in the HTML. The native host returns error codes, never text to translate.
 - **`key` in `manifest.json`** sets the extension ID, which `install.sh` allows. Changing one means changing the other.
+- **`install.sh` keeps no state of its own**: the install folder is read back from the browsers' native host manifest. It only ever deletes its own files, since users can pick any folder with `--dir`.
 - **A review's `cle` = PR + request date.** A re-requested review therefore gets a new key, which clears "seen" and restarts the delay.
 - **`etat.v`**: bump it in `logic.js` and `popup.js` when the shape of the stored data changes.
 - **Versions** are managed by release-please; do not edit them by hand.

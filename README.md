@@ -34,10 +34,12 @@ bash install.sh
 
 It should print your GitHub username and how many PRs it found.
 
+The extension is copied to `~/pr-review-reminder`. Keep that folder: the browser loads the extension from it. To put it somewhere else, use `bash install.sh --dir <path>`. Updates remember your choice.
+
 **2. Load the extension** in `chrome://extensions`
 
 1. Turn on **Developer mode**.
-2. Click **Load unpacked** and pick `~/.local/share/mes-reviews/extension`. The folder is hidden: press Ctrl+H to see it.
+2. Click **Load unpacked** and pick `~/pr-review-reminder/extension`.
 3. Pin the extension from the puzzle icon.
 
 ## Update
@@ -47,6 +49,8 @@ git pull && bash install.sh
 ```
 
 Then click ↻ in `chrome://extensions`. Your settings are kept.
+
+**Coming from 1.7.0 or earlier?** The default folder has changed. Click **Load unpacked** again and pick `~/pr-review-reminder/extension`, then delete `~/.local/share/mes-reviews`.
 
 ## Privacy and security
 
@@ -86,3 +90,7 @@ Everything is in English: branches, commits, PRs, comments and docs. Open a PR t
 | `docs(scope):`, `test(scope):`, `chore(scope):`, `ci(scope):` | No release |
 
 `release-please` keeps a release PR up to date. Merging it creates the tag, the release and its zip file.
+
+## License
+
+[MIT](LICENSE)
