@@ -1,0 +1,24 @@
+{
+  "name": "github-reviews-extension",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "npm run lint && npm run types && npm test",
+    "lint": "eslint .",
+    "types": "tsc",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@octokit/graphql-schema": "^16.0.0",
+    "@types/chrome": "^0.3.10",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "graphql": "^17.1.0",
+    "typescript": "^7.1.2"
+  }
+}

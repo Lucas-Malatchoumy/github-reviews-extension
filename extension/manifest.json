@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Mes reviews GitHub",
+  "description": "Reviews à faire et reviews reçues sur mes PR, lues via la commande gh locale.",
+  "version": "1.6.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA+wCeCtPyc7coNngxMi8/X8Ce3DZxThNZqXWuGMfXH1nYRgfGKGkDxdZWSPj/P4gZ1dmkH+Isw640LI9yftD2yjRtfNqfgMoNVlImjbQOfGJzrCT9VyB6xbUtv7X5b7oiS36DxXR2T0J1pHUq3g31W6XsXIflQiw33NLMe5h9lDk0qpLBx9m+oB3XbwUjWmqHR90M08A3dNo0c30wvTguEiFM7IMSU6eZLKqnfRh0eADO+RScZF9LONaklIZRm9dSARukpcxRCqxVJ55oRwU1FtW9GiKYluSDjqgHQUuZkIjhLZY5MlPb9EJa/STX1oyMMX1tZ+Py4BVknIRjqsXAnQIDAQAB",
+  "permissions": [
+    "alarms",
+    "nativeMessaging",
+    "notifications",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Mes reviews GitHub",
+    "default_icon": "icone.png"
+  },
+  "icons": {
+    "48": "icone.png",
+    "128": "icone.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

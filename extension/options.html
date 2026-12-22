@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Réglages · Mes reviews GitHub</title>
+<script src="theme.js"></script><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="options.css"></head>
+<body>
+<form id="form">
+  <header>
+    <h1>Réglages</h1>
+    <button id="theme" class="icone" type="button">
+      <svg class="lune" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 0 1 6.2 2.5a6 6 0 1 0 7.3 7.3z"/></svg>
+      <svg class="soleil" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6M8 1v1.2M8 13.8V15M1 8h1.2M13.8 8H15M3 3l.9.9M12.1 12.1l.9.9M13 3l-.9.9M3.9 12.1L3 13"/></svg>
+    </button>
+  </header>
+
+  <fieldset>
+    <legend>Notifications</legend>
+    <div class="panneau">
+      <label class="ligne"><span><b>Activer les notifications</b></span><input type="checkbox" class="inter" role="switch" name="notifs"></label>
+      <label class="ligne dep retrait"><span>On me demande une review</span><input type="checkbox" class="inter" role="switch" name="types.demande"></label>
+      <label class="ligne dep retrait"><span>On commente une de mes PR</span><input type="checkbox" class="inter" role="switch" name="types.commentaire"></label>
+      <label class="ligne dep retrait"><span>On approuve une de mes PR</span><input type="checkbox" class="inter" role="switch" name="types.approuve"></label>
+      <label class="ligne dep retrait"><span>On demande des changements sur une de mes PR</span><input type="checkbox" class="inter" role="switch" name="types.changements"></label>
+      <div class="ligne"><span>Vérifier qu'elles s'affichent bien</span><button type="button" id="tester">Tester</button></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Retards et relances</legend>
+    <div class="panneau">
+      <div class="ligne"><label for="delai">Une review est en retard après<small>En jours travaillés. Elle remonte alors en haut de la liste.</small></label>
+        <span class="valeur"><input type="number" id="delai" name="delai" min="1" max="30" required> jours</span></div>
+      <div class="ligne"><span id="l-jours">Jours travaillés</span>
+        <div class="jours" role="group" aria-labelledby="l-jours"><label><input type="checkbox" name="jours" value="1"><span>Lun</span></label><label><input type="checkbox" name="jours" value="2"><span>Mar</span></label><label><input type="checkbox" name="jours" value="3"><span>Mer</span></label><label><input type="checkbox" name="jours" value="4"><span>Jeu</span></label><label><input type="checkbox" name="jours" value="5"><span>Ven</span></label><label><input type="checkbox" name="jours" value="6"><span>Sam</span></label><label><input type="checkbox" name="jours" value="0"><span>Dim</span></label></div></div>
+      <label class="ligne dep"><span>Me relancer pour les reviews que je n'ai pas faites</span><input type="checkbox" class="inter" role="switch" name="relanceRelire"></label>
+      <label class="ligne dep"><span>Me signaler mes PR que personne n'a relues</span><input type="checkbox" class="inter" role="switch" name="relanceMiennes"></label>
+      <div class="ligne dep"><span>Horaires des relances<small>Une par jour travaillé</small></span>
+        <span class="valeur">de <select name="heureDebut" aria-label="Heure de début"></select> à <select name="heureFin" aria-label="Heure de fin"></select></span></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Compteur rouge</legend>
+    <div class="panneau">
+      <label class="ligne"><span>Compter les reviews à faire</span><input type="checkbox" class="inter" role="switch" name="badgeRelire"></label>
+      <label class="ligne"><span>Compter mes PR avec des retours à traiter</span><input type="checkbox" class="inter" role="switch" name="badgeRetours"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>PR suivies</legend>
+    <div class="panneau">
+      <label class="ligne"><span>Inclure les reviews demandées à mes équipes</span><input type="checkbox" class="inter" role="switch" name="equipes"></label>
+      <div class="ligne"><label for="minutes">Vérifier GitHub toutes les</label>
+        <select id="minutes" name="minutes"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select></div>
+      <div class="ligne bloc"><label for="depots">Dépôts à ignorer<small>Un par ligne. Leurs PR disparaissent des listes, du compteur et des notifications.</small></label>
+        <textarea id="depots" name="depotsIgnores" rows="3" spellcheck="false" placeholder="mon-depot&#10;organisation/autre-depot"></textarea></div>
+    </div>
+  </fieldset>
+
+  <button type="button" id="defaut">Rétablir les réglages par défaut</button>
+</form>
+<p id="statut" role="status"></p>
+<script type="module" src="options.js"></script>
+</body>
+</html>

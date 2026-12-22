@@ -1,0 +1,32 @@
+name: release-please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        id: release
+
+      # Le reste ne s'exécute que lorsqu'une PR de release vient d'être fusionnée.
+      - if: steps.release.outputs.release_created == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.release.outputs.release_created == 'true'
+        name: Joindre le zip à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          git archive --prefix=github-reviews-extension/ -o "github-reviews-extension-$TAG.zip" HEAD \
+            extension host install.sh README.md
+          gh release upload "$TAG" "github-reviews-extension-$TAG.zip"
