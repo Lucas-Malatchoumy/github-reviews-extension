@@ -1,5 +1,7 @@
 # PR Review Reminder
 
+[![Built with Claude](https://img.shields.io/badge/Built%20with-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/product/claude-code)
+
 **Never miss a GitHub review again.** A Chrome extension that shows the reviews you owe, the feedback you got on your own PRs, and reminds you when something has been waiting too long.
 
 ![The extension's two tabs: "To review" and "My PRs"](docs/preview.png)
